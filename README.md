@@ -69,6 +69,7 @@ The watch retries short outages by itself. After most other problems it keeps yo
 
 | The watch says | What to do |
 | --- | --- |
+| Faro turned it down (400) | Check that the routine is switched on, then send again |
 | Faro may not have it | The connection dropped at the last step. Check Faro's chat before sending again |
 | Faro's webhook refused the key | Check `FARO_WEBHOOK_KEY`, then build and copy the app again |
 | Couldn't reach Faro | Wait a minute and send again |

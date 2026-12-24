@@ -114,6 +114,9 @@ class Delivery {
             retryOrGiveUp("Couldn't reach Faro (" + code + ")");
         } else if (code == 401 || code == 403) {
             _listener.onUndelivered("Faro's webhook refused the key", true);
+        } else if (code == 400) {
+            // Turned down for certain. A switched-off routine does this.
+            _listener.onUndelivered("Faro turned it down (400). Is its routine on?", true);
         } else {
             // The request may have arrived with only the answer lost, which can even show up as
             // a 404. Faro could act on a second copy, so sending again is left to the user.
