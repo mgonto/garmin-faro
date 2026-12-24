@@ -1,0 +1,7 @@
+// Copy this file to source/Config.mc and fill it in. Git ignores the copy.
+module Config {
+    // The relay's public address: https, with no slash at the end.
+    const RELAY_URL = "https://relay.example.com";
+    // The same value as WATCH_TOKEN in the relay's settings.
+    const WATCH_TOKEN = "";
+}
