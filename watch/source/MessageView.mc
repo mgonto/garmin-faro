@@ -2,35 +2,30 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-class SessionView extends WatchUi.View {
-    private var _session as Session;
+class MessageView extends WatchUi.View {
+    private var _message as Message;
 
-    function initialize(session as Session) {
+    function initialize(message as Message) {
         View.initialize();
-        _session = session;
+        _message = message;
     }
 
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_BLACK);
         dc.clear();
 
-        var isCall = _session.isCall();
-        var accent = isCall ? Colors.CALL : Colors.MESSAGE;
-        var phase = _session.getPhase();
+        var phase = _message.getPhase();
         if (phase == PHASE_LISTENING) {
-            var seconds = _session.getSeconds();
-            draw(dc, accent, "Listening", (seconds / 60) + ":" + (seconds % 60).format("%02d"),
-                isCall ? "START: send\nBACK: hang up" : "START: send\nBACK: cancel");
+            var seconds = _message.getSeconds();
+            draw(dc, Colors.MESSAGE, "Listening", (seconds / 60) + ":" + (seconds % 60).format("%02d"),
+                "START: send\nBACK: cancel");
         } else if (phase == PHASE_SENDING) {
-            draw(dc, accent, isCall ? "Call" : "Message", "Sending...", "");
-        } else if (phase == PHASE_WAITING) {
-            draw(dc, accent, "Call", "Faro is thinking...", "BACK: hang up");
-        } else if (phase == PHASE_REPLYING) {
-            draw(dc, accent, "Faro", _session.getText(), "START: talk");
+            draw(dc, Colors.MESSAGE, "Message", "Sending...", "BACK: cancel");
         } else if (phase == PHASE_SENT) {
-            draw(dc, accent, "Message", "Sent to Faro", "");
+            draw(dc, Colors.MESSAGE, "Message", "Sent to Faro", "");
         } else {
-            draw(dc, Colors.PROBLEM, "Problem", _session.getText(), "START: record again");
+            draw(dc, Colors.PROBLEM, "Problem", _message.getProblem(),
+                _message.canResend() ? "START: send again\nBACK: discard" : "START: record again\nBACK: close");
         }
     }
 
@@ -61,22 +56,22 @@ class SessionView extends WatchUi.View {
     }
 }
 
-class SessionDelegate extends WatchUi.BehaviorDelegate {
-    private var _session as Session;
+class MessageDelegate extends WatchUi.BehaviorDelegate {
+    private var _message as Message;
 
-    function initialize(session as Session) {
+    function initialize(message as Message) {
         BehaviorDelegate.initialize();
-        _session = session;
+        _message = message;
     }
 
     //! START, or a tap anywhere.
     function onSelect() as Boolean {
-        _session.press();
+        _message.press();
         return true;
     }
 
     function onBack() as Boolean {
-        _session.close();
+        _message.cancel();
         WatchUi.popView(WatchUi.SLIDE_IMMEDIATE);
         return true;
     }

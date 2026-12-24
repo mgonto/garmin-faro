@@ -2,20 +2,31 @@ import Toybox.Audio;
 import Toybox.Audio.Capture;
 import Toybox.Lang;
 
-//! Records from the microphone and hands encoded audio to a Turn while the user speaks.
+typedef RecorderListener as interface {
+    function onAudio(data as ByteArray) as Void;
+    function onRecorded() as Void;
+    function onRecordingFailed(reason as String) as Void;
+};
+
+//! Records Ogg/Opus from the microphone.
 class Recorder {
     private const WINDOW_BYTES = 2048;
 
-    private var _turn as Turn;
+    private var _listener as RecorderListener;
 
-    function initialize(turn as Turn) {
-        _turn = turn;
+    function initialize(listener as RecorderListener) {
+        _listener = listener;
     }
 
     //! Returns false when this watch can't start recording.
     function start() as Boolean {
-        var format = chooseFormat();
-        if (format == null) {
+        var format = {
+            :containerFormat => Audio.CONTAINER_OGG,
+            :codec => Audio.CODEC_OPUS,
+            :frequency => Audio.FREQ_16_KHZ,
+            :channels => Audio.CHANNEL_MONO
+        };
+        if (!Capture.isFormatSupported(format)) {
             return false;
         }
         var filters = [] as Array<Capture.Filter>;
@@ -36,7 +47,7 @@ class Recorder {
         return true;
     }
 
-    //! The last audio arrives through onData, followed by onComplete.
+    //! The last audio reaches the listener before onRecorded.
     function stop() as Void {
         if (Capture.getState() == Capture.CAPTURE_CAPTURING) {
             Capture.stop();
@@ -44,39 +55,14 @@ class Recorder {
     }
 
     function onData(audioData as ByteArray) as Void {
-        _turn.addAudio(audioData);
+        _listener.onAudio(audioData);
     }
 
     function onComplete() as Void {
-        _turn.endAudio();
+        _listener.onRecorded();
     }
 
     function onError(error as Capture.Error) as Void {
-        _turn.fail(error == Capture.CAPTURE_ERR_BACKGROUNDED ? "Recording was interrupted" : "Microphone error");
-    }
-
-    //! Opus is small enough to upload while recording. WAV is the fallback.
-    private function chooseFormat() as AudioFormat? {
-        var formats = [
-            monoFormat(Audio.CONTAINER_OGG, Audio.CODEC_OPUS, Audio.FREQ_16_KHZ),
-            monoFormat(Audio.CONTAINER_OGG, Audio.CODEC_OPUS, Audio.FREQ_24_KHZ),
-            monoFormat(Audio.CONTAINER_WAV, Audio.CODEC_LPCM, Audio.FREQ_8_KHZ),
-            monoFormat(Audio.CONTAINER_WAV, Audio.CODEC_LPCM, Audio.FREQ_16_KHZ)
-        ] as Array<AudioFormat>;
-        for (var i = 0; i < formats.size(); i++) {
-            if (Capture.isFormatSupported(formats[i])) {
-                return formats[i];
-            }
-        }
-        return null;
-    }
-
-    private function monoFormat(container as Audio.ContainerFormat, codec as Audio.Codec, frequency as Audio.SamplingFrequency) as AudioFormat {
-        return {
-            :containerFormat => container,
-            :codec => codec,
-            :frequency => frequency,
-            :channels => Audio.CHANNEL_MONO
-        };
+        _listener.onRecordingFailed(error == Capture.CAPTURE_ERR_BACKGROUNDED ? "Recording was interrupted" : "Microphone error");
     }
 }

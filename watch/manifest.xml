@@ -10,7 +10,6 @@
         </iq:products>
         <iq:permissions>
             <iq:uses-permission id="AudioInput"/>
-            <iq:uses-permission id="AudioOutput"/>
             <iq:uses-permission id="Communications"/>
         </iq:permissions>
         <iq:languages>

@@ -1,7 +1,8 @@
 // Copy this file to source/Config.mc and fill it in. Git ignores the copy.
+// The keys end up inside the app on your watch, so don't share a build.
 module Config {
-    // The relay's public address: https, with no slash at the end.
-    const RELAY_URL = "https://relay.example.com";
-    // The same value as WATCH_TOKEN in the relay's settings.
-    const WATCH_TOKEN = "";
+    const ASSEMBLYAI_API_KEY = "";
+    // From the Webhook section of Faro's routine in the Grok Bot desktop app.
+    const FARO_WEBHOOK_URL = "";
+    const FARO_WEBHOOK_KEY = "";
 }
