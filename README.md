@@ -1,6 +1,6 @@
 # Faro on a Garmin Fenix 8
 
-A watch app with one button: press START (or tap), say something, press START again, and Faro has it as text. It's one-way, so Faro's work and answers show up in Grok Bot, not on the watch.
+A watch app that records as soon as you open it: say something, press START (or tap), and Faro has it as text. It's one-way, so Faro's work and answers show up in Grok Bot, not on the watch.
 
 There's no server to run:
 
@@ -54,8 +54,15 @@ Connect the watch by USB and copy `watch/bin/faro-<model>.prg` into its `GARMIN/
 
 The watch reaches the internet through the Garmin Connect app on your phone, or Wi-Fi.
 
+### 5. Open it quickly
+
+Add Faro to the watch's glances: press DOWN on the watch face, select **Edit**, then **Add**, and pick Faro. Select it again to move it to the top. After that, DOWN then START opens Faro and starts recording.
+
+A single button can't do it: the watch's button shortcuts don't offer Faro (checked on a Fenix 8 Solar 47 mm).
+
 ## Good to know
 
+- Recording starts when the watch buzzes. BACK cancels without sending anything.
 - A message can be one minute long. Recording then stops and sends by itself.
 - Long messages go to AssemblyAI in pieces, because Garmin can cut off big uploads without warning. A word right at a join may come out wrong.
 - Keep the app open until it says "Sent to Faro".

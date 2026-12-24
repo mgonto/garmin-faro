@@ -10,7 +10,7 @@ enum Phase {
     PHASE_FAILED
 }
 
-//! One voice message, from the button press until Faro has it.
+//! One voice message, from opening the app until Faro has it.
 class Message {
     private const MAX_SECONDS = 60;
     private const CLOSE_MS = 1500;
@@ -57,7 +57,10 @@ class Message {
     //! START or a tap: whatever makes sense right now.
     function press() as Void {
         if (_phase == PHASE_LISTENING) {
-            stopRecording();
+            // The press that opened the app may still be under way, and must not end the recording.
+            if (_seconds > 0) {
+                stopRecording();
+            }
         } else if (_phase == PHASE_FAILED && _canResend) {
             send();
         } else if (_phase == PHASE_FAILED) {

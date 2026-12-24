@@ -2,12 +2,26 @@ import Toybox.Graphics;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
+module Colors {
+    const MESSAGE = 0x00AAFF;
+    const PROBLEM = 0xFF5500;
+}
+
 class MessageView extends WatchUi.View {
     private var _message as Message;
+    private var _started as Boolean = false;
 
     function initialize(message as Message) {
         View.initialize();
         _message = message;
+    }
+
+    //! Also called when the app comes back into view, which must not start a second recording.
+    function onShow() as Void {
+        if (!_started) {
+            _started = true;
+            _message.record();
+        }
     }
 
     function onUpdate(dc as Dc) as Void {
