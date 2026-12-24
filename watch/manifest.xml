@@ -11,6 +11,7 @@
         <iq:permissions>
             <iq:uses-permission id="AudioInput"/>
             <iq:uses-permission id="Communications"/>
+            <iq:uses-permission id="ComplicationPublisher"/>
         </iq:permissions>
         <iq:languages>
             <iq:language>eng</iq:language>

@@ -3,5 +3,6 @@ node_modules/
 .DS_Store
 # Watch build output, signing key and private settings
 watch/bin/
+face/bin/
 watch/developer_key.der
 watch/source/Config.mc

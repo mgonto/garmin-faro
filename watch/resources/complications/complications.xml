@@ -1,0 +1,6 @@
+<!-- Lets a watch face open Faro. The face finds it by its long label. -->
+<complications>
+    <complication id="0" access="public" longLabel="@Strings.TalkToFaro" shortLabel="@Strings.AppName" icon="@Drawables.ComplicationIcon">
+        <faceIt defaultText="@Strings.TalkToFaro"/>
+    </complication>
+</complications>

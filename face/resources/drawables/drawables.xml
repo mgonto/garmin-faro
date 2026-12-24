@@ -1,0 +1,7 @@
+<drawables>
+    <bitmap id="LauncherIcon" filename="../../../watch/resources/drawables/launcher_icon.svg"/>
+    <bitmap id="Minutes" filename="minutes.svg"/>
+    <bitmap id="Steps" filename="steps.svg"/>
+    <bitmap id="Heart" filename="heart.svg"/>
+    <bitmap id="Microphone" filename="microphone.svg"/>
+</drawables>

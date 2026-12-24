@@ -60,6 +60,18 @@ Add Faro to the watch's glances: press DOWN on the watch face, select **Edit**, 
 
 A single button can't do it: the watch's button shortcuts don't offer Faro (checked on a Fenix 8 Solar 47 mm).
 
+### 6. Or put it on the watch face
+
+`face/` is a watch face with a **Talk to Faro** spot at the bottom. Press and hold it to open Faro and start recording; Garmin doesn't pass short taps to watch faces. The face also shows the time, date, battery, live heart rate, today's steps and the week's intensity minutes.
+
+It's drawn for the Fenix 8 Solar 47 mm only. Build the app first, because both are signed with the same key:
+
+```bash
+./face/build.sh
+```
+
+Copy `face/bin/faro-face-fenix8solar47mm.prg` to `GARMIN/APPS` like the app, then choose **Faro Face** as your watch face. Touch has to be on for the watch face.
+
 ## Good to know
 
 - Recording starts when the watch buzzes. BACK cancels without sending anything.
@@ -83,3 +95,4 @@ The watch retries short outages by itself. After most other problems it keeps yo
 | AssemblyAI refused the key | Check `ASSEMBLYAI_API_KEY`, then build and copy the app again |
 | Couldn't transcribe | Check that the phone is nearby and online, wait a minute, then send again |
 | Message is too long | Record a shorter one |
+| Can't open Faro (on the watch face) | Install or update the Faro app, and open it once from the app list |
