@@ -34,9 +34,13 @@ class MessageView extends WatchUi.View {
             draw(dc, Colors.MESSAGE, "Listening", (seconds / 60) + ":" + (seconds % 60).format("%02d"),
                 "START: send\nBACK: cancel");
         } else if (phase == PHASE_SENDING) {
-            draw(dc, Colors.MESSAGE, "Message", "Sending...", "BACK: cancel");
+            var older = _message.getOlderCount();
+            draw(dc, Colors.MESSAGE, "Message", older > 0 ? "Sending " + older + " saved first..." : "Sending...",
+                _message.canSave() ? "START: send later\nBACK: cancel" : "BACK: cancel");
         } else if (phase == PHASE_SENT) {
             draw(dc, Colors.MESSAGE, "Message", "Sent to Faro", "");
+        } else if (phase == PHASE_SAVED) {
+            draw(dc, Colors.MESSAGE, "Message", "Saved for later", "Sends when online\nBACK: close");
         } else {
             draw(dc, Colors.PROBLEM, "Problem", _message.getProblem(),
                 _message.canResend() ? "START: send again\nBACK: discard" : "START: record again\nBACK: close");

@@ -10,18 +10,19 @@ module Ogg {
     }
 
     //! Where each piece starts, plus the end of the last one. A piece can be one page over maxBytes.
-    function cuts(data as ByteArray, maxBytes as Number) as Array<Number> {
-        var at = headerEnd(data);
+    //! The first piece starts at the given place, which must be between two pages.
+    function cuts(data as ByteArray, start as Number, maxBytes as Number) as Array<Number> {
+        var at = start;
         var pieces = (data.size() - at + maxBytes - 1) / maxBytes;
         if (pieces == 0) {
             return [at];
         }
         // Equal pieces, because AssemblyAI rejects very short audio.
-        var target = (data.size() - at) / pieces;
+        var total = data.size() - start;
         var found = [at] as Array<Number>;
         while (at < data.size()) {
             at = pageEnd(data, at);
-            if (at == data.size() || (found.size() < pieces && at - found[found.size() - 1] >= target)) {
+            if (at == data.size() || (found.size() < pieces && at - start >= found.size() * total / pieces)) {
                 found.add(at);
             }
         }

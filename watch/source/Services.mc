@@ -3,11 +3,14 @@ import Toybox.Lang;
 import Toybox.PersistedContent;
 import Toybox.StringUtil;
 import Toybox.System;
+import Toybox.Time;
+import Toybox.Time.Gregorian;
 
 typedef ResponseData as Dictionary or String or PersistedContent.Iterator or ByteArray or Null;
 typedef ResponseCallback as Method(code as Number, data as ResponseData) as Void;
 
 //! The two web services a message goes through.
+(:background)
 module Services {
     const TRANSCRIBE_URL = "https://sync.assemblyai.com/v1/transcribe";
     const BOUNDARY = "faro-watch-recording";
@@ -17,12 +20,17 @@ module Services {
     //! different, and servers never see fragments.
     var useFreshUrls as Boolean = false;
 
-    function transcribe(ogg as ByteArray, callback as ResponseCallback) as Void {
+    //! Makes a recording ready to upload, so the background service needn't hold two copies of it.
+    function wrapAudio(ogg as ByteArray) as ByteArray {
         var upload = toBytes("--" + BOUNDARY + "\r\n"
             + "Content-Disposition: form-data; name=\"audio\"; filename=\"message.ogg\"\r\n"
             + "Content-Type: audio/ogg\r\n\r\n");
         upload.addAll(ogg);
         upload.addAll(toBytes("\r\n--" + BOUNDARY + "--\r\n"));
+        return upload;
+    }
+
+    function transcribe(upload as ByteArray, callback as ResponseCallback) as Void {
         Communications.makeWebRequest(maybeFresh(TRANSCRIBE_URL), null, {
             :method => Communications.HTTP_REQUEST_METHOD_POST,
             :headers => {
@@ -36,10 +44,11 @@ module Services {
     }
 
     //! Starts a run of Faro's webhook routine. The id lets Faro spot a message sent twice.
-    function tellFaro(id as String, text as String, callback as ResponseCallback) as Void {
+    function tellFaro(note as Note, callback as ResponseCallback) as Void {
         // Built by hand because the webhook answered 400 to a real Fenix 8 when Garmin made the JSON.
         // The simulator doesn't show that problem.
-        var body = "{\"source\":\"garmin-watch\",\"id\":\"" + id + "\",\"said\":\"" + escapeJson(text) + "\"}";
+        var body = "{\"source\":\"garmin-watch\",\"id\":\"" + note.id
+            + "\",\"recorded_at\":\"" + utc(note.recordedAt) + "\",\"said\":\"" + escapeJson(note.text) + "\"}";
         Communications.makeWebRequest(maybeFresh(Config.FARO_WEBHOOK_URL), null, {
             :method => Communications.HTTP_REQUEST_METHOD_POST,
             :headers => {
@@ -49,6 +58,13 @@ module Services {
             :body => toBytes(body),
             :responseType => Communications.HTTP_RESPONSE_CONTENT_TYPE_JSON
         }, callback);
+    }
+
+    //! Such as 2026-12-28T17:05:09Z.
+    function utc(time as Number) as String {
+        var at = Gregorian.utcInfo(new Time.Moment(time), Time.FORMAT_SHORT);
+        return Lang.format("$1$-$2$-$3$T$4$:$5$:$6$Z", [at.year, (at.month as Number).format("%02d"), at.day.format("%02d"),
+            at.hour.format("%02d"), at.min.format("%02d"), at.sec.format("%02d")]);
     }
 
     //! Makes text safe between JSON quotes. Anything but plain ASCII becomes a \u code.

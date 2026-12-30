@@ -11,7 +11,8 @@ class FaroGlance extends WatchUi.GlanceView {
 
     function onUpdate(dc as Dc) as Void {
         dc.setColor(Graphics.COLOR_WHITE, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(0, dc.getHeight() / 2, Graphics.FONT_GLANCE, "Message Faro",
+        var waiting = Outbox.waiting().size();
+        dc.drawText(0, dc.getHeight() / 2, Graphics.FONT_GLANCE, waiting > 0 ? "Faro: " + waiting + " to send" : "Message Faro",
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 }

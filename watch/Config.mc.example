@@ -1,5 +1,6 @@
 // Copy this file to source/Config.mc and fill it in. Git ignores the copy.
 // The keys end up inside the app on your watch, so don't share a build.
+(:background)
 module Config {
     const ASSEMBLYAI_API_KEY = "";
     // From the Webhook section of Faro's routine in the Grok Bot desktop app.
