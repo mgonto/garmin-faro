@@ -8,8 +8,11 @@ import Toybox.WatchUi;
 
 //! All positions are pixels on the Fenix 8 Solar 47 mm's 260 x 260 screen.
 class FaceView extends WatchUi.WatchFace {
-    //! Everything from here down is the Faro spot.
-    static const FARO_TOP = 200;
+    //! Holding anywhere above this opens Garmin's heart rate screen. It ends a bit below the row.
+    static const HEART_BOTTOM = 100;
+    //! Holding anywhere from here down opens Faro. It starts well above the drawn button, because a
+    //! fingertip covers more than the button and often lands a bit high.
+    static const FARO_TOP = 160;
 
     private const BLUE = 0x55AAFF;
     private const LAVENDER = 0xAAAAFF;
@@ -59,7 +62,7 @@ class FaceView extends WatchUi.WatchFace {
         drawLines(dc);
         drawTime(dc);
         drawActivity(dc);
-        dc.drawBitmap(18, 181, _heartIcon);
+        dc.drawBitmap(18, 63, _heartIcon);
         drawHeartRate(dc, heartRate());
         drawFaro(dc);
     }
@@ -81,8 +84,8 @@ class FaceView extends WatchUi.WatchFace {
         dc.drawLine(178, 21, 185, 11);
         dc.drawLine(22, 53, 88, 53);
         dc.drawLine(88, 53, 178, 203);
-        dc.drawLine(2, 110, 122, 110);
-        dc.drawLine(6, 170, 158, 170);
+        dc.drawLine(7, 90, 110, 90);
+        dc.drawLine(2, 146, 144, 146);
     }
 
     private function drawTime(dc as Dc) as Void {
@@ -112,25 +115,25 @@ class FaceView extends WatchUi.WatchFace {
     private function drawActivity(dc as Dc) as Void {
         var info = ActivityMonitor.getInfo();
         var week = info.activeMinutesWeek;
-        dc.drawBitmap(15, 65, _minutesIcon);
-        drawCount(dc, 74, 87, week != null ? week.total : null, info.activeMinutesWeekGoal);
-        dc.drawBitmap(17, 122, _stepsIcon);
-        drawCount(dc, 131, 121, info.steps, info.stepGoal);
+        dc.drawBitmap(15, 100, _minutesIcon);
+        drawCount(dc, 7, 109, 100, week != null ? week.total : null, info.activeMinutesWeekGoal);
+        dc.drawBitmap(27, 156, _stepsIcon);
+        drawCount(dc, 17, 165, 108, info.steps, info.stepGoal);
     }
 
     //! A number, with a bar under it showing how much of the goal is done.
-    private function drawCount(dc as Dc, y as Number, width as Number, count as Number?, goal as Number?) as Void {
+    private function drawCount(dc as Dc, x as Number, y as Number, width as Number, count as Number?, goal as Number?) as Void {
         dc.setColor(LAVENDER, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(40, y, _text, count != null ? count.toString() : "--", LEFT);
+        dc.drawText(x + 33, y, _text, count != null ? count.toString() : "--", LEFT);
 
         var done = 0;
         if (count != null && goal != null && goal > 0) {
             done = count < goal ? width * count / goal : width;
         }
         dc.setColor(DIM, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(7, y + 18, width, 7);
+        dc.fillRectangle(x, y + 18, width, 7);
         dc.setColor(LAVENDER, Graphics.COLOR_TRANSPARENT);
-        dc.fillRectangle(7, y + 18, done, 7);
+        dc.fillRectangle(x, y + 18, done, 7);
     }
 
     private function heartRate() as String {
@@ -140,10 +143,10 @@ class FaceView extends WatchUi.WatchFace {
     }
 
     private function drawHeartRate(dc as Dc, rate as String) as Void {
-        dc.setClip(42, 178, 44, 22);
+        dc.setClip(42, 60, 44, 22);
         dc.setColor(LAVENDER, Graphics.COLOR_BLACK);
         dc.clear();
-        dc.drawText(42, 189, _text, rate, LEFT);
+        dc.drawText(42, 71, _text, rate, LEFT);
         dc.clearClip();
         _shownRate = rate;
     }

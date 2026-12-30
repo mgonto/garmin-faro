@@ -2,7 +2,8 @@ import Toybox.Complications;
 import Toybox.Lang;
 import Toybox.WatchUi;
 
-//! Pressing and holding the bottom of the face opens Faro, which starts recording by itself.
+//! Pressing and holding the top of the face opens Garmin's heart rate screen, and the bottom opens
+//! Faro, which starts recording by itself.
 //! Garmin doesn't pass short taps to watch faces.
 class FaceDelegate extends WatchUi.WatchFaceDelegate {
     private var _view as FaceView;
@@ -13,20 +14,28 @@ class FaceDelegate extends WatchUi.WatchFaceDelegate {
     }
 
     function onPress(clickEvent as ClickEvent) as Boolean {
-        if (clickEvent.getCoordinates()[1] < FaceView.FARO_TOP) {
-            return false;
+        var y = clickEvent.getCoordinates()[1];
+        if (y < FaceView.HEART_BOTTOM) {
+            open(new Complications.Id(Complications.COMPLICATION_TYPE_HEART_RATE), "Can't open that");
+            return true;
         }
+        if (y >= FaceView.FARO_TOP) {
+            open(findFaro(), "Can't open Faro");
+            return true;
+        }
+        return false;
+    }
+
+    private function open(id as Complications.Id?, problem as String) as Void {
         try {
-            var faro = findFaro();
-            if (faro != null) {
-                Complications.exitTo(faro);
-                return true;
+            if (id != null) {
+                Complications.exitTo(id);
+                return;
             }
         } catch (e instanceof Lang.Exception) {
             // Garmin's own error says nothing useful here, so show the notice below.
         }
-        _view.showNotice("Can't open Faro");
-        return true;
+        _view.showNotice(problem);
     }
 
     //! Looked up on every press, so reinstalling Faro can't leave the face with an old id.

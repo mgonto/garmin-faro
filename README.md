@@ -62,7 +62,7 @@ A single button can't do it: the watch's button shortcuts don't offer Faro (chec
 
 ### 6. Or put it on the watch face
 
-`face/` is a watch face with a **Talk to Faro** spot at the bottom. Press and hold it to open Faro and start recording; Garmin doesn't pass short taps to watch faces. The face also shows the time, date, battery, live heart rate, today's steps and the week's intensity minutes.
+`face/` is a watch face with a **Talk to Faro** spot at the bottom. Press and hold it, or anywhere in the bottom third or so of the face, to open Faro and start recording. Press and hold the live heart rate, or anywhere else in the top third or so, to open the watch's own heart rate screen. Garmin doesn't pass short taps to watch faces, and the watch decides how long a hold takes. The face also shows the time, date, battery, the week's intensity minutes and today's steps.
 
 It's drawn for the Fenix 8 Solar 47 mm only. Build the app first, because both are signed with the same key:
 
@@ -96,3 +96,4 @@ The watch retries short outages by itself. After most other problems it keeps yo
 | Couldn't transcribe | Check that the phone is nearby and online, wait a minute, then send again |
 | Message is too long | Record a shorter one |
 | Can't open Faro (on the watch face) | Install or update the Faro app, and open it once from the app list |
+| Nothing, when you hold the watch face | In **Watch Settings > Display & Brightness**, set **Touch** to on, not **Map Only**. If **Touch Lock** is on, the touchscreen locks whenever the screen turns off: swipe down first, or turn it off |
